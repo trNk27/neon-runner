@@ -31,7 +31,7 @@ const paintMat = () => mkMat(`attribute vec2 aQ; varying vec3 vW,vN,vL; varying 
 vec3 env(vec3 R,float l){ return min(textureLod(uEnv,R,l).rgb,vec3(20.)); }
 float band(float x,float a,float b){ float w=max(fwidth(x),1e-4); return smoothstep(a-w,a+w,x)*smoothstep(b+w,b-w,x); }
 float bx(vec3 o,vec3 d,vec3 c,vec3 r,out vec3 n){ vec3 m=1./(d+sign(d)*1e-5),q=m*(o-c),k=abs(m)*r,a=-q-k,b=-q+k; float t=max(max(a.x,a.y),a.z),u=min(min(b.x,b.y),b.z); if(t>u||u<0.||t<0.) return 1e3; n=-sign(d)*step(a.yzx,a.xyz)*step(a.zxy,a.xyz); return t; }
-vec3 cabin(vec3 o,vec3 d,vec3 L){ vec3 n=vec3(0.,1.,0.),m; vec3 k=(sign(d)*vec3(.76,.43,.86)-(o-vec3(0.,.76,.12)))/(d+sign(d)*1e-5); float t=min(k.x,min(k.y,k.z)); vec3 al=vec3(.020,.018,.024); float id=0.;
+vec3 cabin(vec3 o,vec3 d,vec3 L){ d=(step(0.,d)*2.-1.)*max(abs(d),1e-5); vec3 n=vec3(0.,1.,0.),m; vec3 k=(sign(d)*vec3(.76,.43,.86)-(o-vec3(0.,.76,.12)))/(d+sign(d)*1e-5); float t=min(k.x,min(k.y,k.z)); vec3 al=vec3(.020,.018,.024); float id=0.;
   for(int i=0;i<2;i++){ float s=i==0?-1.:1.; float a=bx(o,d,vec3(s*.36,.68,.50),vec3(.215,.30,.075),m); if(a<t){t=a;n=m;id=1.;} a=bx(o,d,vec3(s*.36,1.03,.55),vec3(.12,.065,.045),m); if(a<t){t=a;n=m;id=1.;} a=bx(o,d,vec3(s*.36,.45,.22),vec3(.225,.08,.27),m); if(a<t){t=a;n=m;id=1.;} }
   float a=bx(o,d,vec3(0.,.70,-.62),vec3(.72,.10,.17),m); if(a<t){t=a;n=m;id=2.;} a=bx(o,d,vec3(.36,.82,-.56),vec3(.17,.035,.10),m); if(a<t){t=a;n=m;id=3.;} a=bx(o,d,vec3(0.,.48,.05),vec3(.10,.11,.6),m); if(a<t){t=a;n=m;id=2.;}
   vec3 p=o+d*t,e=vec3(0.); if(id==1.) al=mix(vec3(.05,.04,.055),vec3(.14,.02,.05),step(.13,abs(abs(p.x)-.36))*step(p.y,.97)); 

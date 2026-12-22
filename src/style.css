@@ -27,3 +27,4 @@ button,select{font:inherit;color:#fff;background:#ffffff14;border:1px solid #fff
 #hud .rd{margin-top:6px;font-size:13px;color:#e3d5f5;max-width:44ch}#hud .rd b{font-weight:600;color:var(--b);margin-right:.7em}
 #help p{grid-column:1/-1;margin-top:12px;font-size:13px;color:#cbbbe0}#help a{color:var(--b)}
 #flash{inset:0;opacity:0;background:radial-gradient(circle,#fff 0,#dff1ff 30%,var(--a) 100%)}#flash.go{animation:fl 1.1s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#panel .opt{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;color:#d9cbea}#panel .opt .row{flex-wrap:nowrap}#panel .opt button{padding:5px 4px}

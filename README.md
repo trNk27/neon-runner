@@ -14,7 +14,7 @@ Everything is in one self-contained file, `index.html`. It also runs offline fro
 |---|---|
 | W A S D / arrows / gamepad | Drive (Space handbrake, Shift boost) |
 | **Enter** | Save a wallpaper of the current view |
-| **P** | Photo mode: orbit, lens, light, film, car, size |
+| **P** | Photo mode: orbit, lens, motion blur (scenery, car or both), light, film, car, size |
 | 1 – 9 | Jump to a postcard spot in the city |
 | **G** | The endless highway; press again for the next view |
 | B | Next radio station |
