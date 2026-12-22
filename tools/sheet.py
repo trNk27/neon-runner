@@ -1,0 +1,1 @@
+import sys; from PIL import Image; d,o,*n=sys.argv[1:]; ims=[Image.open(f"{d}/s{i}.jpg").resize((960,540)) for i in n]; c=2; r=-(-len(ims)//c); S=Image.new("RGB",(960*c,540*r)); [S.paste(m,(960*(i%c),540*(i//c))) for i,m in enumerate(ims)]; S.save(o,quality=88)
