@@ -3,13 +3,13 @@ import { rng } from './util.js';
 export const LM = { cx: 0, cz: 250, size: 3000 };
 export const U = {
   uTime: { value: 0 }, uSeed: { value: 0 }, uNoise: { value: null }, uLM: { value: null }, uLMRect: { value: new THREE.Vector3(LM.cx, LM.cz, 1 / LM.size) },
-  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: 0 }, uReflTol: { value: 1 }, uWrap: { value: new THREE.Vector2() }, uInside: { value: 0 }, uDash: { value: new THREE.Vector4() }, uRear: { value: null }, uRearM: { value: new THREE.Matrix4() }, uWv: { value: null }, uFjA: { value: null }, uFjB: { value: null }, uFjL: { value: null }, uFjK: { value: new THREE.Vector2() }, uEaD: { value: null }, uEaX: { value: null }, uReflP: { value: new THREE.Vector4(0, 1, 0, 0) }, uReflOn: { value: 1 }, uEnv: { value: null }, uAtlas: { value: null }, uTA: { value: null }, uTN: { value: null }, uSM: { value: null }, uSMM: { value: new THREE.Matrix4() }, uSMOn: { value: 0 }, uLP: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 9, 0, 0)) }, uLCol: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
+  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: 0 }, uReflTol: { value: 1 }, uWrap: { value: new THREE.Vector2() }, uInside: { value: 0 }, uDash: { value: new THREE.Vector4() }, uRear: { value: null }, uRearM: { value: new THREE.Matrix4() }, uWv: { value: null }, uFjA: { value: null }, uFjB: { value: null }, uFjL: { value: null }, uFjK: { value: new THREE.Vector2() }, uEaD: { value: null }, uEaX: { value: null }, uReflP: { value: new THREE.Vector4(0, 1, 0, 0) }, uReflOn: { value: 1 }, uEnv: { value: null }, uEnvL: { value: 0 }, uAtlas: { value: null }, uTA: { value: null }, uTN: { value: null }, uSM: { value: null }, uSMM: { value: new THREE.Matrix4() }, uSMOn: { value: 0 }, uLP: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 9, 0, 0)) }, uLCol: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uCar: { value: new THREE.Vector3() }, uCarF: { value: new THREE.Vector3(0, 0, -1) }, uHead: { value: 1 }, uBrake: { value: 0 }, uUnder: { value: new THREE.Color(1, .1, .6) }, uUnderI: { value: 1 }, uSpeed: { value: 0 },
   uPx: { value: .001 }, uBass: { value: 0 },
 };
 export const COMMON = /* glsl */`
 uniform float uTime,uSeed,uReflY,uReflOn,uHead,uBrake,uUnderI,uPx,uSpeed,uBass;
-uniform sampler2D uNoise,uLM,uRefl,uAtlas; uniform samplerCube uEnv; uniform vec3 uLMRect,uCar,uCarF,uUnder; uniform mat4 uReflM; uniform vec4 uReflP; uniform vec2 uWrap,uSun2; uniform vec3 uKeyDir; uniform float uReflTol,uInside,uCir,uFar,uHwL;
+uniform sampler2D uNoise,uLM,uRefl,uAtlas; uniform samplerCube uEnv; uniform float uEnvL; uniform vec3 uLMRect,uCar,uCarF,uUnder; uniform mat4 uReflM; uniform vec4 uReflP; uniform vec2 uWrap,uSun2; uniform vec3 uKeyDir; uniform float uReflTol,uInside,uCir,uFar,uHwL;
 uniform vec3 uTop,uMid,uHor,uLow,uSunA,uSunB,uFog,uAmb,uKey,uCloudC,uGrid,uSunDir,uSunW;
 uniform highp sampler2DArray uTA,uTN; uniform sampler2D uSM; uniform mat4 uSMM; uniform float uSMOn; uniform vec4 uLP[3],uLCol[3];
 uniform float uSunR,uSunI,uFogD,uAmbI,uKeyI,uStars,uCloud,uAurora,uWet,uRain,uNeon;
@@ -79,12 +79,12 @@ export const propMat = (gloss = 0) => mkMat((gloss ? '#define GLOSS\n' : '') + V
 void main(){ vec3 N=normalize(vN); vec3 V=normalize(cameraPosition-vW); if(dot(N,V)<0.)N=-N; vec3 R=reflect(-V,N); float F=pow(1.-max(dot(N,V),0.),4.);
  vec3 c=vC*lit(vW,N)*formL(vW,N)*.95+(skyGrad(vec3(R.x,abs(R.y),R.z))*.35+lmap(vW.xz+R.xz*5.)*.25)*(F*.5+.03)*(.4+uWet*.6); 
 #ifdef GLOSS
- if(vE<=0.){ vec3 e1=min(textureLod(uEnv,R,1.4).rgb,vec3(12.)),e2=min(textureLod(uEnv,R,4.5).rgb,vec3(6.)); float f5=.05+.95*pow(1.-max(dot(N,V),0.),5.); c+=e1*f5*.9+e2*vC*.5; }
+ if(vE<=0.){ vec3 e1=min(textureLod(uEnv,R,1.4).rgb,vec3(12.)),e2=min(textureLod(uEnv,R,4.5+uEnvL).rgb,vec3(6.)); float f5=.05+.95*pow(1.-max(dot(N,V),0.),5.); c+=e1*f5*.9+e2*vC*.5; }
 #endif
  if(vE>90.) c=uGrid*(vE-90.)*uNeon; else if(vE>0.) c=mix(c,vC*vE*uNeon,sat1(vE*4.)); else if(vE<0.) c=vC*-vE*(.5+.5*step(.0,sin(uTime*2.4+vW.x*.37+vW.z*.21)));
  c=fogc(c,vW); ${END} }`, { vertexColors: true, side: THREE.DoubleSide });
 
-export const metalMat = () => mkMat(VERT_INST + `void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vC=color; vE=aE; gl_Position=projectionMatrix*viewMatrix*w; }`, `varying vec3 vW,vN,vC; varying float vE; void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(dot(N,V)<0.)N=-N; vec3 R=reflect(-V,N); float m=smoothstep(.02,.12,vC.g),f5=pow(1.-max(dot(N,V),0.),5.); vec3 e=min(textureLod(uEnv,R,mix(4.5,2.2,m)).rgb,vec3(10.)); vec3 F0=mix(vec3(.03),vC*1.25,m); vec3 L=ambient(N)+lmap(vW.xz+N.xz)*.7+uUnder*uUnderI*.10*max(.4-N.y,0.); vec3 c=vC*L*mix(1.,.35,m)+e*(F0+(1.-F0)*f5*.5)*mix(.5,1.,m); c=mix(c,vC*vE,step(.01,vE)); c=fogc(c,vW); ${END} }`, { vertexColors: true, side: THREE.DoubleSide });
+export const metalMat = () => mkMat(VERT_INST + `void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vC=color; vE=aE; gl_Position=projectionMatrix*viewMatrix*w; }`, `varying vec3 vW,vN,vC; varying float vE; void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(dot(N,V)<0.)N=-N; vec3 R=reflect(-V,N); float m=smoothstep(.02,.12,vC.g),f5=pow(1.-max(dot(N,V),0.),5.); vec3 e=min(textureLod(uEnv,R,mix(4.5,2.2,m)+uEnvL).rgb,vec3(10.)); vec3 F0=mix(vec3(.03),vC*1.25,m); vec3 L=ambient(N)+lmap(vW.xz+N.xz)*.7+uUnder*uUnderI*.10*max(.4-N.y,0.); vec3 c=vC*L*mix(1.,.35,m)+e*(F0+(1.-F0)*f5*.5)*mix(.5,1.,m); c=mix(c,vC*vE,step(.01,vE)); c=fogc(c,vW); ${END} }`, { vertexColors: true, side: THREE.DoubleSide });
 export const scanMat = (a, n) => mkMat(`varying vec3 vW,vN,vC; varying vec2 vU; vec4 ip(vec3 p){ vec4 q=vec4(p,1.);
 #ifdef USE_INSTANCING
  q=instanceMatrix*q;

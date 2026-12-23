@@ -28,7 +28,7 @@ function loft(S, NZ, fil) {
 }
 const paintMat = () => mkMat(`attribute vec2 aQ; varying vec3 vW,vN,vL; varying vec2 vQ; varying mat3 uB; void main(){ uB=mat3(modelMatrix); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vL=position; vN=normalize(mat3(modelMatrix)*normal); vQ=aQ; gl_Position=projectionMatrix*viewMatrix*w; }`,
 `varying vec3 vW,vN,vL; varying vec2 vQ; varying mat3 uB; uniform vec3 uPaint; uniform vec4 uPlate;
-vec3 env(vec3 R,float l){ return min(textureLod(uEnv,R,l).rgb,vec3(20.)); }
+vec3 env(vec3 R,float l){ float a=log2(max(length(fwidth(R)),1e-5)*122.)-.5; return min(textureLod(uEnv,R,max(l,uEnvL+min(a,2.))).rgb,vec3(20.)); }
 float band(float x,float a,float b){ float w=max(fwidth(x),1e-4); return smoothstep(a-w,a+w,x)*smoothstep(b+w,b-w,x); }
 float bx(vec3 o,vec3 d,vec3 c,vec3 r,out vec3 n){ vec3 m=1./(d+sign(d)*1e-5),q=m*(o-c),k=abs(m)*r,a=-q-k,b=-q+k; float t=max(max(a.x,a.y),a.z),u=min(min(b.x,b.y),b.z); if(t>u||u<0.||t<0.) return 1e3; n=-sign(d)*step(a.yzx,a.xyz)*step(a.zxy,a.xyz); return t; }
 vec3 cabin(vec3 o,vec3 d,vec3 L){ d=(step(0.,d)*2.-1.)*max(abs(d),1e-5); vec3 n=vec3(0.,1.,0.),m; vec3 k=(sign(d)*vec3(.76,.43,.86)-(o-vec3(0.,.76,.12)))/(d+sign(d)*1e-5); float t=min(k.x,min(k.y,k.z)); vec3 al=vec3(.020,.018,.024); float id=0.;
@@ -64,7 +64,7 @@ void main(){ float r=vQ.x,z=vL.z,y=vL.y,ax=abs(vL.x); vec3 N=normalize(vN); vec3
     float mid=smoothstep(w,-w,abs(y-.765)-.006)*step(ax,.125); lt+=mid; em+=mix(vec3(1.,.016,.045),vec3(1.,.16,.09),sat1(lt*.35))*lt*pan*uHead*(3.4+uBrake*7.); em+=vec3(.10,.0,.004)*pan*(.35+uHead*.5); 
     glass=pan*.8; float sl=step(.45,fract(y*30.))*band(y,.34,.42)*step(ax,.70); em+=vec3(.006)*sl; }
   // paint
-  float fk=texture2D(uNoise,vL.xz*9.+vL.y*7.).a; vec3 soft=env(R,4.2), clear=env(R,.6); vec3 base=uPaint*(L*1.15+soft*.55*(.7+.6*fk*pow(c,2.))); vec3 col=base*(1.-F*.6)+clear*(F*1.05+.022);
+  float fk=texture2D(uNoise,vL.xz*9.+vL.y*7.).a; vec3 soft=env(R,4.2+uEnvL), clear=env(R,.6); vec3 base=uPaint*(L*1.15+soft*.55*(.7+.6*fk*pow(c,2.))); vec3 col=base*(1.-F*.6)+clear*(F*1.05+.022);
   vec3 blk=vec3(.012,.011,.014)*L*2.+soft*(F*.45+.012); col=mix(col,blk,dark); vec3 gl=clear*(F*1.1+.035); if(glass>.01&&r<8.){ vec3 d=transpose(uB)*-V; gl+=cabin(vL+d*.01,d,ambient(vec3(0.,1.,0.))+lmap(vW.xz)*.8+soft*.25)*.62*(1.-F); } else gl+=vec3(.0025,.002,.004); col=mix(col,gl,glass); col=mix(col,vec3(.002),sat1(gap)*.92); col=mix(col,uPaint*L*.7+soft*(.06+F*.5)*.7,arch*.6); col+=em; col+=carShadow(vW)*0.;
   vec3 c2=fogc(col,vW); gl_FragColor=vec4(c2,1.); }`.replaceAll('yStep', '.405'), {}, { ...paintU, uPlate: { value: new THREE.Vector4() } });
 
@@ -117,7 +117,7 @@ void main(){ float r=vQ.x,z=vL.z,y=vL.y,ax=abs(vL.x); vec3 N=normalize(vN),V=nor
   float ly=VAN>.5?.70:.565, tw=VAN>.5?.62:.68;
   if(r>19.&&r<20.5){ float lamp=bd(ax,tw-.30,tw)*bd(y,ly-.062,ly+.062); float gr=bd(y,ly-.055,ly+.055)*step(ax,tw-.33); dark=max(dark,max(gr,step(y,.42))); chrome=max(chrome,gr*step(.62,fract(y*38.))*.7); chrome=max(chrome,max(ln(y,ly+.066,.012),ln(y,ly-.066,.012))*step(ax,tw)); vec2 lp=vec2((ax-(tw-.15))/.15,(y-ly)/.062); em+=vec3(1.,.93,.80)*lamp*uHead*(1.2+7.*exp(-dot(lp*vec2(1.2,.9),lp*vec2(1.2,.9))*2.))*(.75+.25*step(.25,fract(ax*46.))); float ind=bd(ax,tw+.012,tw+.055)*bd(y,ly-.055,ly+.055); em+=vec3(1.,.35,.03)*ind*.5; }
   if(r>20.5){ float ty=VAN>.5?1.0:.735; float ap=VAN>.5?bd(ax,.56,.66)*bd(y,.80,1.22):bd(ax,.34,.71)*bd(y,.665,.805); float seg=VAN>.5?step(.06,fract((y-.80)/.14)):step(.05,fract((ax-.34)/.123)); em+=mix(vec3(1.,.02,.035),vec3(1.,.16,.09),.25)*ap*seg*(1.1+1.6*step(.4,fract(y*62.))); if(VAN>.5) gls=bd(y,1.12,1.60)*step(ax,.52); dark=max(dark,step(y,.44)); }
-  vec3 R=reflect(-V,N); float c=max(dot(N,V),0.),F=.045+.955*pow(1.-c,5.); vec3 soft=min(textureLod(uEnv,R,4.5).rgb,vec3(8.)),clear=min(textureLod(uEnv,R,1.3).rgb,vec3(12.)); vec3 L=lit(vW,N)*mix(1.,formL(vW,N),.6);
+  vec3 R=reflect(-V,N); float c=max(dot(N,V),0.),F=.045+.955*pow(1.-c,5.); vec3 soft=min(textureLod(uEnv,R,4.5+uEnvL).rgb,vec3(8.)),clear=min(textureLod(uEnv,R,1.3).rgb,vec3(12.)); vec3 L=lit(vW,N)*mix(1.,formL(vW,N),.6);
   if(vC.r>1.5) em*=.03; vec3 col=PC*(L*1.05+soft*.55)*(1.-F*.5)+clear*(F*.95+.018); vec3 blk=vec3(.013,.013,.015)*L*1.4+soft*(F*.4+.01); col=mix(col,blk,dark); col=mix(col,vec3(.35)*L*.4+soft*.5+clear*.35,sat1(chrome)*(1.-gls)); 
   vec3 g=vec3(.004,.004,.007)+L*.006+clear*(F*1.05+.05); col=mix(col,g,gls); col*=1.-.85*sat1(gap)*(1.-gls); col+=em; col=fogc(col,vW); gl_FragColor=vec4(max(col,0.),1.); }`.replaceAll('VAN', van ? '1.' : '0.'), { side: THREE.DoubleSide });
 export class Traffic {
