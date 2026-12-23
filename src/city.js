@@ -42,7 +42,7 @@ export function buildCity(scene, list, models) {
   const heap = (x, z, nx, nz) => { const n = R2.i(2, 6), tx = -nz, tz = nx, ry = Math.atan2(nx, nz); for (let i = 0; i < n; i++) { const o = (i - n / 2) * .5 + R2.r(-.1, .1), d = .42 + R2.r(0, .35), k = R2(); put(k < .6 ? 'trashbag' : k < .8 ? 'plastic_crate_02' : 'cardboard_box_01', x + nx * d + tx * o, z + nz * d + tz * o, k < .6 ? R2() * 6.3 : ry + R2.r(-.3, .3), k < .6 ? R2.r(.9, 1.35) : R2.r(.95, 1.2)); if (k > .6 && R2.chance(.5)) put('plastic_crate_02', x + nx * d + tx * o, z + nz * d + tz * o, ry + R2.r(-.2, .2), 1, .15 + (k < .8 ? .26 : .36), 0xffffff, 0); } };
   const wires = [], pave = [], paint = [];
   // --- one building box
-  const box = (x, z, w, d, y, h, st, alb, lit, warm, col) => { const m = mat(x, y, z, 0, w, h, d); B.add(m, alb, { aB: [R() * 97, st, lit, warm], aS: [w, h, d] }); };
+  const box = (x, z, w, d, y, h, st, alb, lit, warm, col) => { const m = mat(x, y, z, 0, w, h, d); B.add(m, alb, { aB: [R() * 97, st, lit, warm], aS: [w, h, d] }); if (y > 0) addBox(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y + h); };
   const sign = (x, y, z, ry, w, h, t, s, mode = 0, edge) => { SG.add(mat(x, y, z, ry, w, h, t), edge || s.c, { aR: s.r, aM: [mode, s.bright, R(), R.chance(.07) ? 1 : 0] }); };
   const walls = [0x2b2732, 0x343039, 0x242633, 0x3a3035, 0x1f222e, 0x40383c, 0x2a2430];
   const neonness = (x, z) => clamp(.38 + .95 * Math.exp(-((x + 40) ** 2) / 26000) + .5 * Math.exp(-((z + 160) ** 2) / 30000) * (x < 330 ? 1 : .5) + (x < -290 ? -.12 : 0) + (x > 250 && x < 320 ? .35 : 0), .14, 1.45);
@@ -59,7 +59,7 @@ export function buildCity(scene, list, models) {
     split(bx0, bz0, bx1, bz1, 0);
     for (const [a, b, c, d] of lots) {
       const w = c - a, dp = d - b, cx = (a + c) / 2, cz = (b + d) / 2; if (w < 4 || dp < 4 || [[a, b], [c, b], [a, d], [c, d], [cx, cz]].some(q => onLoop(q[0], q[1], 12))) continue; let h = height(cx, cz); if (Math.min(w, dp) < 9) h = Math.min(h, 32); const nn = neonness(cx, cz);
-      addBox(a, b, c, d); shade(cx, cz, w, dp, 0, .5, .85, .158);
+      addBox(a, b, c, d, h); shade(cx, cz, w, dp, 0, .5, .85, .158);
       const st = h > 62 ? (R.chance(.7) ? 2 : 0) : h < 13 ? (R.chance(.5) ? 1 : 3) : R.pick([0, 0, 1, 1, 3, 2]); const alb = C(R.pick(walls)).multiplyScalar(R.r(.55, 1.25)); const lit = st === 2 ? R.r(.12, .4) : R.r(.22, .62), warm = st === 1 ? .8 : R.r(.15, .75);
       let top = h; box(cx, cz, w, dp, 0, h, st, alb, lit, warm);
       if (h > 40 && R.chance(.65)) { const k = R.r(.5, .78), h2 = h * R.r(.15, .45); box(cx + R.r(-.08, .08) * w, cz + R.r(-.08, .08) * dp, w * k, dp * k, h, h2, st, alb, lit, warm); top = h + h2; if (top > 90 && R.chance(.6)) { const h3 = h2 * .6; box(cx, cz, w * k * .55, dp * k * .55, top, h3, st, alb, lit * .6, warm); top += h3; } }

@@ -10,19 +10,39 @@ An open-world synthwave night drive that doubles as a wallpaper studio.
 
 Everything is in one self-contained file, `index.html`. It also runs offline from disk; only the live radio needs internet.
 
-| Key | |
-|---|---|
-| W A S D / arrows / gamepad | Drive (Space handbrake, Shift boost) |
-| **Enter** | Save a wallpaper of the current view |
-| **P** | Photo mode: orbit, lens, motion blur (scenery, car or both), light, film, car, size |
-| 1 – 9 | Jump to a postcard spot in the city |
-| **G** | The endless highway; press again for the next view |
-| B | Next radio station |
-| N | Next mood (light, sky, weather) |
-| C / T | Camera (the second one is the dashboard) / cruise (steers itself) |
-| V / L | Paint / lights |
-| U / H | Hide text / all controls |
-| M / F / R | Sound / full screen / back to the road |
+| Keyboard | Controller (Xbox names) | |
+|---|---|---|
+| W A S D / arrows | Left stick, RT, LT | Drive |
+| Space / Shift | A / RB | Handbrake / boost |
+| **Enter** | X | Save a wallpaper of the current view |
+| **P** | View | Photo mode: orbit, lens, motion blur (scenery, car or both), light, film, car, size |
+| **O** | Y | Launch the drone, or return to the car |
+| 1 – 9 | D-pad left, right | Postcard spots |
+| **G** | | The endless highway; press again for the next view |
+| B | D-pad down | Next radio station |
+| N | D-pad up | Next mood (light, sky, weather) |
+| C / T | LB / B | Camera (the second one is the dashboard) / cruise (steers itself) |
+| V / L | – / left stick click | Paint / lights |
+| R | Right stick click | Back to the road |
+| U / H | – / Menu | Hide text / all controls |
+| M / F | | Sound / full screen |
+
+Any controller the browser recognises works, and labels switch to PlayStation or Nintendo names. A **Wii U Pro Controller** needs one click the first time: pair it over Bluetooth, press H, then *Connect a Wii U Pro Controller* (Chrome or Edge). Browsers do not count a controller button as permission to play sound, so press a key or click once for music.
+
+## Drone
+The drone takes off from the roof. The car stops, or keeps going if it is on cruise, in which case the drone follows it until you let it fly free. Enter and P use the drone's view, without the drone in the picture.
+
+| Keyboard | Controller | |
+|---|---|---|
+| W A S D | Left stick | Fly |
+| E, Q | RT, LT | Up, down |
+| Arrows or mouse drag | Right stick | Turn, tilt the camera |
+| Shift | RB | Fast |
+| X | A | Follow the car, or fly free |
+| C | LB | Behind the drone, or through its camera |
+| T | B | Car cruise on or off |
+| R | Right stick click | Call it back to the car |
+| Scroll | | Zoom |
 
 You can also reach the highway by driving: cross the Bay Bridge and go through the light gate standing in the sea.
 
@@ -36,6 +56,7 @@ Live music streams from [Nightride FM](https://nightride.fm), a free 24/7 synthw
 - `src/spots.js` the postcard compositions
 - `src/atlas.js` every sign and billboard (run `python tools/subset_fonts.py` after adding new characters)
 - `src/world.js` street grid, expressway and bridge paths, hills, and the shape of the highway's mountains
+- `src/drone.js`, `src/pad.js`, `src/wiiu.js` the drone, controllers, the Wii U Pro Controller
 - `src/highway.js`, `src/cockpit.js`, `src/radio.js` the endless highway, the cabin, the radio
 
 `node tools/shots.mjs <folder> 0,1,2 3840x2160 48` renders postcards straight to files (needs Chrome).

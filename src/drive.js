@@ -31,7 +31,7 @@ export class Car {
     U.uCar.value.copy(g.position); U.uCarF.value.copy(f); U.uBrake.value = this.brake; U.uSpeed.value = this.vf; }
 }
 const inBox = (x, y, z) => { if (y > 11) return false; const p = { x, z }; return !!collide(p, .35); };
-export const CAMS = ['Chase', 'Low', 'Close', 'Side', 'Front', 'Hood', 'Drone', 'Dashboard'], ORDER = [0, 7, 1, 2, 3, 4, 5, 6], DASH = 7;
+export const CAMS = ['Chase', 'Low', 'Close', 'Side', 'Front', 'Hood', 'High', 'Dashboard'], ORDER = [0, 7, 1, 2, 3, 4, 5, 6], DASH = 7;
 export class Rig {
   constructor() { this.mode = 0; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.fov = 55; this.yaw = 0; this.ox = 0; this.oy = 0; this.roll = 0; this.snap = true; this.t = 0; }
   // driver's eye: bolted to the body, with a little lean into corners

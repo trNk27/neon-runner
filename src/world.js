@@ -53,9 +53,13 @@ export function ground(x, z, y) {
 }
 // ------- building colliders (axis-aligned), hashed on a 40 m grid
 const cells = new Map();
-export function addBox(x0, z0, x1, z1) { const b = [x0, z0, x1, z1]; for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40); i++) for (let j = Math.floor(z0 / 40); j <= Math.floor(z1 / 40); j++) { const k = i * 4096 + j; (cells.get(k) || cells.set(k, []).get(k)).push(b); } }
+export function addBox(x0, z0, x1, z1, top = 11) { const b = [x0, z0, x1, z1, top]; for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40); i++) for (let j = Math.floor(z0 / 40); j <= Math.floor(z1 / 40); j++) { const k = i * 4096 + j; (cells.get(k) || cells.set(k, []).get(k)).push(b); } }
 export function collide(p, r) { let hit = null; const l = cells.get(Math.floor(p.x / 40) * 4096 + Math.floor(p.z / 40)); const L2 = [l]; for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) L2.push(cells.get(Math.floor((p.x + a) / 40) * 4096 + Math.floor((p.z + b) / 40)));
   for (const q of new Set(L2)) if (q) for (const b of q) { const cx = clamp(p.x, b[0], b[2]), cz = clamp(p.z, b[1], b[3]); let dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d < r) { if (d < 1e-4) { const e = [p.x - b[0], b[2] - p.x, p.z - b[1], b[3] - p.z], m = Math.min(...e), i = e.indexOf(m); dx = [-1, 1, 0, 0][i]; dz = [0, 0, -1, 1][i]; d = 1; p.x += dx * (m + r); p.z += dz * (m + r); } else { dx /= d; dz /= d; p.x += dx * (r - d); p.z += dz * (r - d); } hit = [dx, dz]; } }
+  return hit; }
+// the same boxes with their heights, for things that fly: slides along walls and lands on roofs. Returns the push direction.
+export function collide3(p, r) { let hit = null; const S = new Set(), a = Math.floor((p.x - r) / 40), b = Math.floor((p.x + r) / 40), c = Math.floor((p.z - r) / 40), d = Math.floor((p.z + r) / 40); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) for (const q of cells.get(i * 4096 + j) || []) S.add(q);
+  for (const q of S) { const up = q[4] + r - p.y; if (up <= 0) continue; const x = clamp(p.x, q[0], q[2]), z = clamp(p.z, q[1], q[3]); let dx = p.x - x, dz = p.z - z; const l = Math.hypot(dx, dz); if (l >= r) continue; if (l > 1e-4) { if (up < r - l) { p.y += up; hit = [0, 1, 0]; } else { dx /= l; dz /= l; p.x += dx * (r - l); p.z += dz * (r - l); hit = [dx, 0, dz]; } continue; } const e = [p.x - q[0], q[2] - p.x, p.z - q[1], q[3] - p.z], m = Math.min(...e), i = e.indexOf(m); if (up < m + r) { p.y += up; hit = [0, 1, 0]; } else { dx = [-1, 1, 0, 0][i]; dz = [0, 0, -1, 1][i]; p.x += dx * (m + r); p.z += dz * (m + r); hit = [dx, 0, dz]; } }
   return hit; }
 // ------- the endless highway (its own place, 6 km east of the city). Everything repeats every HP metres.
 export const HX = 6000, HY = .6, HP = 4800, hwy = x => x > 3000;
