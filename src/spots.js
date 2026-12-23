@@ -2,7 +2,7 @@
 export const SPOTS = [
   { name: 'Boulevard to the Sun', jp: '夢の大通り', mood: 0, x: -4.6, z: -330, yaw: 0, T: 40, v: 14, cam: { az: .22, el: .035, dist: 6.4, fov: 40, ty: 1.35, ap: .012 } },
   { name: 'Neon Rain', jp: '雨のネオン街', mood: 1, x: -4.6, z: 70, yaw: 0, T: 63, v: 8, cam: { az: -.42, el: .015, dist: 7, fov: 36, ty: 1.7, ap: .02 } },
-  { name: 'Mirror Sea', jp: '鏡の海', mood: 2, x: -190, z: -1050, yaw: .12, T: 51, v: 16, cam: { az: -.02, el: .012, dist: 9.5, fov: 42, ty: 2.5 } },
+  { name: 'Mirror Sea', jp: '鏡の海', mood: 2, x: -190, z: -1050, yaw: .12, T: 51, v: 16, wake: .6, cam: { az: -.02, el: .012, dist: 9.5, fov: 42, ty: 2.5 } },
   { name: 'Torii Pass', jp: '千本鳥居', mood: 2, road: 'loop', s: .478, T: 30, v: 12, cam: { az: .3, el: .02, dist: 7.6, fov: 46, ty: 2.1 } },
   { name: 'Expressway', jp: '首都高速', mood: 1, road: 'loop', s: 1050, T: 20, v: 30, cam: { az: .3, el: .06, dist: 7, fov: 44, ty: 1.4, shut: .03 } },
   { name: 'Eclipse Bridge', jp: '血月の橋', mood: 3, road: 'bridge', s: 330, T: 44, v: 30, cam: { az: .16, el: .0, dist: 8.5, fov: 46, ty: 2.7 } },

@@ -44,3 +44,5 @@ Fonts are SIL OFL 1.1, see `fonts/LICENSES.txt`.
 Scanned surfaces and props (asphalt, tiles, concrete, shutters, bark, AC units, bags, crates, boxes, planters, covered cars) come from [Poly Haven](https://polyhaven.com), CC0. The packed versions are in `assets/`; `tools/build_assets.mjs` made them from the original downloads.
 
 The Earth is made from public-domain NASA imagery (Blue Marble, its cloud layer, and the DMSP city lights).
+
+Mount Fuji is the real mountain as seen from Lake Tanuki, baked by `tools/build_fuji.py` from SRTM elevation data (NASA, courtesy of the U.S. Geological Survey; [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/)). The sea is a small looping wave simulation (`src/water.js`).

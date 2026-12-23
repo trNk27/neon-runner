@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import pack from 'assets:pack'; // { webp name: data url }, models.json, models.bin (base64) – all CC0, Poly Haven
 import { U, scanMat } from './glsl.js';
+import fuji from '../assets/fuji.json'; // skyline of Mount Fuji, see tools/build_fuji.py
 const N = 1024;
 const bitmap = async u => createImageBitmap(await (await fetch(u)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 export async function loadArrays() {
@@ -8,6 +9,8 @@ export async function loadArrays() {
   await Promise.all(['a', 'n'].map(async t => { const d = new Uint8Array(N * N * 4 * L); await Promise.all(Array.from({ length: L }, async (_, i) => { const b = await bitmap(pack.img[t + i]); const c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); d.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); b.close(); }));
     const x = new THREE.DataArrayTexture(d, N, N, L); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = 4; if (t === 'a') x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; out[t] = x; }));
   for (const [k, u, srgb] of [['earth_d', U.uEaD, 1], ['earth_x', U.uEaX, 0]]) { const b = await createImageBitmap(await (await fetch(pack.img[k])).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' }); const x = new THREE.Texture(b); x.flipY = false; x.wrapS = THREE.RepeatWrapping; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; u.value = x; }
+  for (const [k, u] of [['fuji_a', U.uFjA], ['fuji_b', U.uFjB]]) { const x = new THREE.Texture(await createImageBitmap(await (await fetch(pack.img[k])).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' })); x.flipY = false; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = 4; x.needsUpdate = true; u.value = x; }
+  { const q = new Uint16Array(Uint8Array.from(atob(fuji.line), c => c.charCodeAt(0)).buffer), x = new THREE.DataTexture(Uint16Array.from(q, v => THREE.DataUtils.toHalfFloat(v / 65535)), q.length, 1, THREE.RedFormat, THREE.HalfFloatType); x.minFilter = x.magFilter = THREE.LinearFilter; x.needsUpdate = true; U.uFjL.value = x; U.uFjK.value.set(fuji.half * .72, .142); }
   U.uTA.value = out.a; U.uTN.value = out.n;
 }
 // -> { id: [{ geo, mat }] }, origin at the bottom centre of each model
