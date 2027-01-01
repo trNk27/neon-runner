@@ -47,7 +47,7 @@ The drone takes off from the roof. The car stops, or keeps going if it is on cru
 You can also reach the highway by driving: cross the Bay Bridge and go through the light gate standing in the sea.
 
 ## Radio
-Live music streams from [Nightride FM](https://nightride.fm), a free 24/7 synthwave radio, using its public stream addresses. Nothing is stored or re-hosted here. Stations: Nightride, Chillsynth, Darksynth, Datawave, Spacesynth, EBSM, and a built-in synth that is also the fallback when a station cannot be reached. The car's display shows the current track. Add `?noradio` to the address to start with the built-in synth.
+Live music streams from [Nightride FM](https://nightride.fm), a free 24/7 synthwave radio, using its public stream addresses. Nothing is stored or re-hosted here. Stations: Nightride, Chillsynth, Darksynth, Datawave, Spacesynth, EBSM, and a built-in synth, which plays only when it is selected (it is the starting station when the browser is offline). Changing stations fades the old one out and the new one in, with a quiet moment in between. A station that cannot be reached stays silent and is tried again every 15 seconds. The car's display shows the current track. Add `?noradio` to the address to start with the built-in synth.
 
 ## Changing it
 `npm install`, edit `src/`, then `npm run build` (writes `index.html` and an identical `Neon Drive.html`).

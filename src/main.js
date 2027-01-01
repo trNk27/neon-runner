@@ -119,14 +119,14 @@ async function shot(o = {}) { // renders a still at any size, off-screen, and re
 async function save() { if (S.busy) return; const [, w, h] = FORMATS[PH.fmt]; try { const c = await shot({ progress: p => ui.toast(`Rendering ${w} × ${h}`, p) }); const b = await new Promise(f => c.toBlob(f, 'image/png')); if (!b) throw new Error('The browser could not encode an image this large'); const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0'); a.href = URL.createObjectURL(b); a.download = `neon-drive_${MOODS[S.mood].name.toLowerCase().replace(/ /g, '-')}_${w}x${h}_${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2e4); ui.toast(`Saved ${w} × ${h} PNG to your downloads`); } catch (e) { console.error(e); ui.toast(`Export failed: ${e.message}. Try a smaller size.`); } }
 
 // Browsers only allow sound after a click or a key press; a controller button does not count.
-const sound = () => { music.start(); if (navigator.onLine && !Q.has('noradio')) radio.tune(0, true); };
+const sound = () => { music.start(); if (navigator.onLine && !Q.has('noradio')) radio.tune(0); };
 function begin(byPad) { if (S.play || !S.ready) return; PH.tx = 0; S.play = true; S.attract = false; rig.snap = true; car.auto = false; if (!Q.has('mute')) { if (byPad === true && navigator.userActivation && !navigator.userActivation.hasBeenActive) { ui.toast('Press any key or click once to turn on the sound'); const go = () => { removeEventListener('keydown', go, true); removeEventListener('pointerdown', go, true); if (!music.c) sound(); }; addEventListener('keydown', go, true); addEventListener('pointerdown', go, true); } else sound(); } ui.sync(); }
 // everything a key or a controller button can do
 const visit = i => { goto(i); if (S.photo) dirty = true; ui.card(SPOTS[i].jp, SPOTS[i].name); ui.sync(); };
 const DO = {
   photo: () => S.photo ? leave() : enter(), help: () => ui.help(), clean: () => ui.clean(), save: () => save(),
   full: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(),
-  mute: () => { const on = music.toggle(); radio.sound(on); ui.toast(on ? 'Sound on' : 'Sound off'); }, radio: () => { if (!music.on) music.toggle(); radio.next(); ui.toast(radio.name); },
+  mute: () => { let on = true; if (music.c) radio.sound(on = music.toggle()); else sound(); ui.toast(on ? 'Sound on' : 'Sound off'); }, radio: () => { if (!music.on) music.toggle(); radio.next(); ui.toast(radio.name); },
   mood: () => { setMood((S.mood + 1) % MOODS.length); ui.card(MOODS[S.mood].jp, MOODS[S.mood].name); ui.sync(); }, spot: d => visit((S.spot + d + SPOTS.length) % SPOTS.length),
   highway: () => { const n = SPOTS.findIndex(q => q.hwy !== undefined); visit(S.spot >= n && hwy(car.p.x) ? (S.spot + 1 - n) % (SPOTS.length - n) + n : n); },
   cam: () => { if (drone.on) { drone.view ^= 1; drone.snap = true; ui.toast(drone.view ? 'Through the drone’s camera' : 'Behind the drone'); return; } rig.mode = ORDER[(ORDER.indexOf(rig.mode) + 1) % ORDER.length]; rig.ox = rig.oy = 0; rig.snap = true; ui.toast(CAMS[rig.mode] + ' camera'); },
