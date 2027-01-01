@@ -33,10 +33,10 @@ export const SPECS = [
     bot: [[-2.28, .19], [-1.9, .165], [-1, .16], [1, .16], [1.85, .20], [2.26, .27]], mid: [[-2.28, .48], [0, .57], [2.26, .62]],
     side: [-.66, .52, 1.22], screen: [-.80, -.26], back: [.87, 1.44], roof: [9, 9], gap: [-.90, 1.60, -.68, .62], frame: 1.26, sill: .36, two: 0, stripe: 0, popup: 0, vents: 2, intake: [0, 0, 0, 0], lamp: [.615, .80], plate: .50, rim: 2, seat: [0, .11, -.03] },
   { name: 'Falcone V12', jp: '隼', about: 'Twelve cylinders behind your head. Fastest in a straight line.', paint: 2, drive: { vmax: 61, boost: 84, acc: 13.9, brake: 27, grip: 1.05, steer: .92, mass: 1.45, rev: 1.34 },
-    z0: -2.20, z1: 2.08, soft: .035, wz: [-1.32, 1.22], wr: .340, track: .865, tumble: .78, flare: .070, nose: [.26, .12], tail: [.05, -.22],
+    z0: -2.20, z1: 2.08, soft: .035, wz: [-1.32, 1.22], wr: .340, track: .865, front: .822, tumble: .78, flare: .070, nose: [.26, .12], tail: [.05, -.22],
     belt: [[-2.20, .50], [-1.75, .70], [-1.32, .785], [-.95, .775], [0, .825], [1, .90], [2.08, .93]],
     top: [[-2.20, .51], [-1.75, .71], [-1.28, .785], [-1.06, .80], [-.06, 1.095], [.28, 1.118], [.58, 1.105], [1.62, .975], [2.08, .965]],
-    wid: [[-2.20, .72], [-1.95, .86], [-1.3, .915], [-.3, .885], [.5, .92], [1.22, .985], [1.9, .975], [2.08, .945]],
+    wid: [[-2.20, .77], [-1.95, .905], [-1.3, .925], [-.3, .885], [.5, .92], [1.22, .985], [1.9, .975], [2.08, .945]],
     bot: [[-2.20, .22], [-1.9, .165], [-1, .15], [1, .15], [1.7, .20], [2.08, .34]], mid: [[-2.20, .40], [-1.3, .47], [0, .50], [1.3, .58], [2.08, .64]],
     side: [-.84, .27, .74], screen: [-1.02, -.09], back: [9, 9], roof: [9, 9], gap: [-1.10, .66, -.86, .30], frame: .80, sill: .34, two: 0, stripe: 0, popup: 1, vents: 3, intake: [.70, .60, .22, .12], lamp: [.345, .765], plate: .50, rim: 3, seat: [0, -.05, -.25], arch: .352 },
   { name: 'Bandit 427', jp: '無法者', about: 'Big V8, heavy body. Wins every shoving match.', paint: 6, drive: { vmax: 57, boost: 80, acc: 15, brake: 24, grip: .86, steer: .95, mass: 1.75, rev: .68 },
@@ -232,6 +232,6 @@ export function buildCar(scene, pm, sm, id = 0, lo = false) {
   const S = SPECS[id], G = geom(id, lo), g = new THREE.Group(), body = new THREE.Group(), brake = { value: 0 }, paintU = { uPaint: { value: new THREE.Color(PAINTS[S.paint][1]) }, uBrake: brake }, mt = paintMat(S, paintU), k = S.wr / .325; g.add(body);
   const add = (geo, m, p = body) => { const o = new THREE.Mesh(geo, m); o.layers.set(0); o.layers.enable(4); p.add(o); return o; }; for (const x of G.shell) add(x, mt); add(G.trim, pm);
   { const p = new THREE.BoxGeometry(1, 1, 1); p.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(24), 1)); const im = new THREE.InstancedMesh(p, sm, 1); im.setMatrixAt(0, mat(0, S.plate, S.z1 + .014 - S.tail[1] * (S.plate - .5), 0, .44, .11, .012)); im.setColorAt(0, new THREE.Color(0)); p.setAttribute('aR', new THREE.InstancedBufferAttribute(new Float32Array(ATLAS.plate), 4)); p.setAttribute('aM', new THREE.InstancedBufferAttribute(new Float32Array([0, .30, 0, 0]), 4)); im.frustumCulled = false; body.add(im); }
-  const wheels = [], wm = buildCar.wm ||= metalMat(); for (const z of S.wz) for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * S.track, S.wr, z); piv.scale.setScalar(k); if (s < 0) piv.rotation.y = Math.PI; const m = add(G.wheel, wm, piv); g.add(piv); wheels.push({ piv, m, s, front: z < 0 }); }
+  const wheels = [], wm = buildCar.wm ||= metalMat(); for (const z of S.wz) for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * (z < 0 && S.front || S.track), S.wr, z); piv.scale.setScalar(k); if (s < 0) piv.rotation.y = Math.PI; const m = add(G.wheel, wm, piv); g.add(piv); wheels.push({ piv, m, s, front: z < 0 }); }
   scene.add(g); return { g, body, wheels, id, S, brake, paint: i => paintU.uPaint.value.set(PAINTS[i][1]), dispose() { scene.remove(g); mt.dispose(); } };
 }

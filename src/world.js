@@ -6,7 +6,7 @@ export const ZS = [[-642, 14], [-520, 12], [-400, 16], [-280, 10], [-160, 20], [
 export const CITY = { x0: -728, x1: 600, z0: -652, z1: 600 };
 export const SEA_Y = -1.5, WEST = -790, NORTH = -722;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-class Road {
+export class Road {
   constructor(name, pts, width, closed, style) {
     this.name = name; this.w = width; this.closed = closed; this.style = style;
     const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), closed, 'centripetal'); c.arcLengthDivisions = 1200;
