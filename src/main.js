@@ -35,11 +35,13 @@ const list = [], hlist = [], world = new THREE.Group(), far = new THREE.Group();
 export async function init() {
   const mk = n => performance.mark(n); mk('a'); await loadFonts(); ui = buildUI(api); ui.loading('Wiring up the city…'); const paint = () => new Promise(f => setTimeout(f, 30)); await paint(); mk('fonts'); U.uNoise.value = makeNoise(); mk('w0'); buildWaves(); mk('waves'); U.uAtlas.value = makeAtlas(Math.min(8, r.capabilities.getMaxAnisotropy())); applyMood(0, 1); mk('atlas'); const [models] = await Promise.all([loadModels(Math.min(8, r.capabilities.getMaxAnisotropy())), loadArrays()]); mk('scans');
   const city = buildCity(world, list, models); mk('city'); land = buildLandscape(world, list, city, models); scene.add(land.sky, land.sea); buildHighway(far, hlist, city, land); buildGate(world, city.pm); mk('land'); fx = buildParticles(scene); const m = buildCar(scene, city.pm, city.sm); car = new Car(m); drone.build(scene); cock = new Cockpit(m); traffic = new Traffic(scene, list, models); crowd = new Crowd(world, city.pm); scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== land.train && !isUnder(o, m.g)) { o.updateMatrixWorld(); o.matrixAutoUpdate = false; } });
-  mk('cars'); pipe = new Pipeline(r, scene, land.sky); pipe.at = plane; sun = new SunShadow(r, scene); pipe.bakeLM(splats); resize(); goto(0, true); mk('pipe');
+  mk('cars'); pipe = new Pipeline(r, scene, land.sky); pipe.at = plane; sun = new SunShadow(r, scene); pipe.bakeLM(splats); fit(); goto(0, true); mk('pipe');
   ui.loading('Warming up the neon…'); await paint(); await Promise.race([r.compileAsync(scene, cam), new Promise(f => setTimeout(f, 25000))]); await pipe.warm(); mk('shaders'); ui.loading(null); S.ready = true; pad.wii.resume(); PH.tx = -2.3; PH.az = -.1; ui.sync(); addEventListener('resize', resize); requestAnimationFrame(loop);
 }
 const isUnder = (o, g) => { while (o) { if (o === g) return true; o = o.parent; } return false; };
-function resize() { const k = S.scale, w = Math.max(320, Math.round(innerWidth * Math.min(devicePixelRatio, 1.25) * k)), h = Math.max(200, Math.round(innerHeight * Math.min(devicePixelRatio, 1.25) * k)); if (T && T.w === w && T.h === h && !!T.accum === S.photo) return; T?.dispose(); T = new Targets(w, h, { msaa: S.photo ? 0 : S.msaa, refl: S.photo ? .7 : .42, accum: S.photo }); r.setSize(w, h, false); dirty = true; ui?.matte(); }
+// Resizing the canvas wipes it, so a new size only waits here until the next frame is about to be drawn. Resizing after drawing shows a black frame.
+let stale = false; const resize = () => { stale = true; };
+function fit() { stale = false; const k = S.scale, w = Math.max(320, Math.round(innerWidth * Math.min(devicePixelRatio, 1.25) * k)), h = Math.max(200, Math.round(innerHeight * Math.min(devicePixelRatio, 1.25) * k)); if (T && T.w === w && T.h === h && !!T.accum === S.photo) return; T?.dispose(); T = new Targets(w, h, { msaa: S.photo ? 0 : S.msaa, refl: S.photo ? .7 : .42, accum: S.photo }); r.setSize(w, h, false); dirty = true; ui?.matte(); }
 
 const zone = () => { const h = hwy(car.p.x); world.visible = !h; far.visible = h; U.uReflTol.value = h ? 6 : 1; return h; };
 // The highway repeats: when the car leaves the middle copy, move it back one period. uWrap keeps every world-space pattern in place.
@@ -77,7 +79,7 @@ let padLook = false; const look = dt => { if (drone.on) return; if (pad.rx || pa
 let bl = null; const handover = d => { bl = { off: cam.position.clone().sub(car.p), q: cam.quaternion.clone(), fov: cam.fov, t: 0, d }; }, tmp = new THREE.Vector3(), blend = dt => { if (!bl) return; bl.t += dt / bl.d; const k = smooth(0, 1, bl.t); if (bl.t >= 1) { bl = null; return; } cam.position.copy(tmp.copy(car.p).add(bl.off).lerp(cam.position, k)); cam.quaternion.copy(bl.q.clone().slerp(cam.quaternion, k)); cam.fov = lerp(bl.fov, cam.fov, k); cam.updateMatrixWorld(true); };
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000 || .016), raw = now - last; last = now; if (S.busy || S.hold) return; frame(dt, raw); }
 function frame(dt, raw = 16) {
-  pad.poll(dt); buttons();
+  pad.poll(dt); buttons(); if (stale) fit();
   r.info.reset(); seed = (seed + 1) % 97; if (mood.i !== S.mood || moodT > 0) { mood.i = S.mood; moodT -= dt; applyMood(S.mood, 1 - Math.exp(-3.2 * dt)); tweak(); if (S.photo) dirty = true; }
   const far1 = drone.on ? cam.position.distanceTo(car.p) : 0; U.uBass.value = damp(U.uBass.value, music.update(car.vf, drone.on ? 0 : input().gas, U.uRain.value, S.photo, 1 / (1 + (far1 / 16) ** 2), drone.on ? drone.load : 0, drone.on ? drone.v.length() : car.vf), 12, dt);
   if (S.photo) { photoMove(dt); if (dirty) { car.apply(0, S.T); traffic.density = S.traffic; cull(hub()); drone.m.visible = false; U.uHead.value = S.lights ?? 1; car.m.g.visible = !S.hideCar; pipe.env(car.p, car.m.g, 6); fx.update(); pipe.reset(T); dirty = false; }
