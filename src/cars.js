@@ -229,9 +229,9 @@ const cache = new Map(), geom = (id, lo) => { const ck = id + (lo ? 'l' : 'h'); 
 
 // pm, sm: the city's prop and sign materials. lo: fewer triangles, for rivals
 export function buildCar(scene, pm, sm, id = 0, lo = false) {
-  const S = SPECS[id], G = geom(id, lo), g = new THREE.Group(), body = new THREE.Group(), paintU = { uPaint: { value: new THREE.Color(PAINTS[S.paint][1]) } }, mt = paintMat(S, paintU), k = S.wr / .325; g.add(body);
+  const S = SPECS[id], G = geom(id, lo), g = new THREE.Group(), body = new THREE.Group(), brake = { value: 0 }, paintU = { uPaint: { value: new THREE.Color(PAINTS[S.paint][1]) }, uBrake: brake }, mt = paintMat(S, paintU), k = S.wr / .325; g.add(body);
   const add = (geo, m, p = body) => { const o = new THREE.Mesh(geo, m); o.layers.set(0); o.layers.enable(4); p.add(o); return o; }; for (const x of G.shell) add(x, mt); add(G.trim, pm);
   { const p = new THREE.BoxGeometry(1, 1, 1); p.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(24), 1)); const im = new THREE.InstancedMesh(p, sm, 1); im.setMatrixAt(0, mat(0, S.plate, S.z1 + .014 - S.tail[1] * (S.plate - .5), 0, .44, .11, .012)); im.setColorAt(0, new THREE.Color(0)); p.setAttribute('aR', new THREE.InstancedBufferAttribute(new Float32Array(ATLAS.plate), 4)); p.setAttribute('aM', new THREE.InstancedBufferAttribute(new Float32Array([0, .30, 0, 0]), 4)); im.frustumCulled = false; body.add(im); }
   const wheels = [], wm = buildCar.wm ||= metalMat(); for (const z of S.wz) for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * S.track, S.wr, z); piv.scale.setScalar(k); if (s < 0) piv.rotation.y = Math.PI; const m = add(G.wheel, wm, piv); g.add(piv); wheels.push({ piv, m, s, front: z < 0 }); }
-  scene.add(g); return { g, body, wheels, id, S, paint: i => paintU.uPaint.value.set(PAINTS[i][1]), dispose() { scene.remove(g); mt.dispose(); } };
+  scene.add(g); return { g, body, wheels, id, S, brake, paint: i => paintU.uPaint.value.set(PAINTS[i][1]), dispose() { scene.remove(g); mt.dispose(); } };
 }
