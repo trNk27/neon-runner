@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.trnk27.neondrive",
+  "appName": "Neon Drive",
+  "webDir": "dist",
+  "backgroundColor": "#05020c",
+  "plugins": { "SystemBars": { "insetsHandling": "disable" } }
+}

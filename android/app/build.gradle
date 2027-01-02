@@ -1,0 +1,40 @@
+apply plugin: 'com.android.application'
+
+// Set by the release workflow, so that every published build counts as newer than the last.
+def buildNumber = System.getenv("BUILD_NUMBER")
+// The signing key is not in this public repository. The workflow writes it to this path.
+def keyFile = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace = "io.github.trnk27.neondrive"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "io.github.trnk27.neondrive"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1 + (buildNumber ?: "0").toInteger()
+        versionName buildNumber ? "0.1.${buildNumber}" : "0.1"
+    }
+    signingConfigs {
+        if (keyFile) release {
+            storeFile file(keyFile)
+            storePassword 'neondrive' // the file itself is the secret
+            keyAlias 'neondrive'
+            keyPassword 'neondrive'
+        }
+    }
+    buildTypes {
+        release {
+            if (keyFile) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

@@ -3,3 +3,5 @@ Neon Drive.html
 *.log
 .claude/
 wallpapers/first version/
+dist/
+android/app/keystore.jks
