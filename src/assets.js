@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import pack from 'assets:pack'; // { webp name: data url }, models.json, models.bin (base64) – all CC0, Poly Haven
+import pack from 'assets:pack'; // { webp name: data url }, models.json, models.bin (base64) – all CC0, Poly Haven; sfx: crash sounds (base64 mp3)
 import { U, scanMat } from './glsl.js';
 import fuji from '../assets/fuji.json'; // skyline of Mount Fuji, see tools/build_fuji.py
 const N = 1024;
