@@ -101,8 +101,8 @@ export const shadeMat = () => mkMat(DECV, `varying vec2 vP,vS; varying vec3 vW,v
 export const poolMat = () => mkMat(DECV, `varying vec2 vP,vS; varying vec3 vW,vC; void main(){ float z=vS.y*.5-vP.y; float w=.8+z*.26; float hd=(exp(-pow((vP.x-.6)/w,2.)*2.)+exp(-pow((vP.x+.6)/w,2.)*2.))*smoothstep(4.3,6.5,z)*exp(-(z-4.3)*.17)*smoothstep(0.,3.,vS.y-z); float tl=exp(-vP.x*vP.x*.9-pow((z-.6)*.75,2.)); float g=texture2D(uNoise,vW.xz*.9).a; vec3 c=(vec3(1.,.93,.82)*hd*.11+vec3(1.,.03,.05)*tl*.05)*(.6+.8*g); gl_FragColor=vec4(c*exp(-distance(cameraPosition,vW)*uFogD*1.4),1.); }`, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, blending: THREE.AdditiveBlending });
 
 // ---------------------------------------------------------------- buildings
-export const buildingMat = () => mkMat(VERT_INST + `attribute vec4 aB; attribute vec3 aS; varying vec4 vB; varying vec3 vS,vL,vLN; void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vC=instanceColor; vB=aB; vS=aS; vL=position*aS; vLN=normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
-`varying vec3 vW,vN,vC,vS,vL,vLN; varying vec4 vB; // vB: seed, style, litProb, warmth
+export const buildingMat = () => mkMat(VERT_INST + `attribute vec4 aB; attribute vec3 aS; flat varying vec4 vB; flat varying vec3 vS; varying vec3 vL,vLN; void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vC=instanceColor; vB=aB; vS=aS; vL=position*aS; vLN=normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
+`varying vec3 vW,vN,vC,vL,vLN; flat varying vec3 vS; flat varying vec4 vB; // vB: seed, style, litProb, warmth. flat: one value per building. Blended between corners they differ in the last digit from pixel to pixel on phone chips, and the hashes below turn that into noise
 // a standing figure as a soft distance field (metres, feet at y=0)
 float cap(vec2 p,vec2 a,vec2 b,float r){ vec2 q=p-a,e=b-a; return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r; }
 float fig(vec2 p,float h){ p.y*=.95+.12*h; float s=h>.5?1.:-1.; float k=(h11(h*37.)-.5); p.x*=s; float d=length((p-vec2(.012+k*.05,1.615))*vec2(1.25,1.))-.112; d=min(d,cap(p,vec2(0.,1.42),vec2(.01,1.55),.045)); d=min(d,sdB(p-vec2(0.,1.19),vec2(.085+.055*smoothstep(.95,1.4,p.y),.20))-.055); d=min(d,cap(p,vec2(-.055,.95),vec2(-.075-k*.06,.05),.068)); d=min(d,cap(p,vec2(.055,.95),vec2(.095+k*.10,.05),.066)); d=min(d,cap(p,vec2(-.185,1.36),vec2(-.235,1.02),.042)); vec2 el=vec2(.245+.05*k,1.10); d=min(d,min(cap(p,vec2(.185,1.36),el,.042),cap(p,el,el+(k>0.?vec2(-.10,.20):vec2(.02,-.18)),.036))); float w=max(fwidth(p.y),.006); return smoothstep(w,-w,d); }
@@ -178,8 +178,8 @@ void main(){
   c=fogc(c,vW); ${END} }`);
 
 // ---------------------------------------------------------------- signs (atlas): aR = uv rect, aM = mode, bright, seed, flicker
-export const signMat = () => mkMat(VERT_INST + `attribute vec4 aR,aM; varying vec4 vR,vM; varying vec3 vLN; varying vec2 vU; void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vLN=normal; vU=uv; vR=aR; vM=aM; vC=instanceColor; gl_Position=projectionMatrix*viewMatrix*w; }`,
-`varying vec3 vW,vN,vC,vLN; varying vec4 vR,vM; varying vec2 vU;
+export const signMat = () => mkMat(VERT_INST + `attribute vec4 aR,aM; flat varying vec4 vR,vM; varying vec3 vLN; varying vec2 vU; void main(){ vec4 w=instPos(position); vW=w.xyz; vN=instN(normal); vLN=normal; vU=uv; vR=aR; vM=aM; vC=instanceColor; gl_Position=projectionMatrix*viewMatrix*w; }`,
+`varying vec3 vW,vN,vC,vLN; flat varying vec4 vR,vM; varying vec2 vU;
 void main(){ vec3 N=normalize(vN); vec3 c; float T=uTime; float fl=1.; if(vM.w>.5){ float q=floor(T*14.); fl=h11(q+vM.z*91.)>.28||fract(T*.13+vM.z)>.35?1.:.18; }
  if(abs(vLN.z)>.5){ vec2 u=vU; float mode=vM.x; if(mode>.5&&mode<1.5){ u.x=fract(u.x+T*.06); } 
    vec3 t=texture2D(uAtlas,vR.xy+u*vR.zw).rgb; 
