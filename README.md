@@ -10,10 +10,14 @@ An open-world synthwave night drive that doubles as a wallpaper studio.
 
 Everything is in one self-contained file, `index.html`. It also runs offline from disk; only the live radio needs internet.
 
+Nothing has to be remembered. Point at the **right edge** for the car, camera, mood, drone, photo mode and everything else, and at the **bottom left** for the music: station and volume. With a controller, the **Menu** button (**+** on Nintendo controllers) opens the same list. The shortcuts are:
+
 | Keyboard | Controller (Xbox names) | |
 |---|---|---|
 | W A S D / arrows | Left stick, RT, LT | Drive |
 | Space / Shift | A / RB | Handbrake / boost |
+| **Esc** | Menu | Menu with everything in it |
+| **K** | | Cars and paint |
 | **Enter** | X | Save a wallpaper of the current view |
 | **P** | View | Photo mode: orbit, lens, motion blur (scenery, car or both), light, film, car, size |
 | **O** | Y | Launch the drone, or return to the car |
@@ -24,10 +28,22 @@ Everything is in one self-contained file, `index.html`. It also runs offline fro
 | C / T | LB / B | Camera (the second one is the dashboard) / cruise (steers itself) |
 | V / L | – / left stick click | Paint / lights |
 | R | Right stick click | Back to the road |
-| U / H | – / Menu | Hide text / all controls |
+| U / H | | Hide text / all controls |
 | M / F | | Sound / full screen |
 
 Any controller the browser recognises works, and labels switch to PlayStation or Nintendo names. A **Wii U Pro Controller** needs one click the first time: pair it over Bluetooth, press H, then *Connect a Wii U Pro Controller* (Chrome or Edge). Browsers do not count a controller button as permission to play sound, so press a key or click once for music.
+
+## Cars
+| | |
+|---|---|
+| Yako RX | The all-rounder |
+| Koneko 16 | Small and light, slides easily |
+| Raijin GT | The most grip |
+| Falcone V12 | The highest top speed |
+| Bandit 427 | Heavy and powerful, loose at the back |
+| Kumo E | Electric, the quickest off the line |
+
+The car you choose is used everywhere and remembered. Cars are solid: traffic brakes for you, gets knocked about when you hit it, and drives back to its lane afterwards. The crash sounds were made with ElevenLabs. Pedestrians stay on the pavement and are not part of it.
 
 ## Drone
 The drone takes off from the roof. The car stops, or keeps going if it is on cruise, in which case the drone follows it until you let it fly free. Enter and P use the drone's view, without the drone in the picture.
@@ -56,10 +72,14 @@ Live music streams from [Nightride FM](https://nightride.fm), a free 24/7 synthw
 - `src/spots.js` the postcard compositions
 - `src/atlas.js` every sign and billboard (run `python tools/subset_fonts.py` after adding new characters)
 - `src/world.js` street grid, expressway and bridge paths, hills, and the shape of the highway's mountains
+- `src/cars.js` the six cars (shape, paint, handling); `src/car.js` traffic and people
+- `src/controls.js` the list of controls, the strip on the right edge and the music panel; `src/menu.js` the menu and the garage
+- `src/hit.js` collisions; `src/audio.js` engine, built-in synth and crash sounds (`assets/sfx/`)
 - `src/drone.js`, `src/pad.js`, `src/wiiu.js` the drone, controllers, the Wii U Pro Controller
 - `src/highway.js`, `src/cockpit.js`, `src/radio.js` the endless highway, the cabin, the radio
 
 `node tools/shots.mjs <folder> 0,1,2 3840x2160 48` renders postcards straight to files (needs Chrome).
+Checks without playing: `node tools/collide.mjs` (collisions), `node tools/controls.mjs <folder>` (both panels, the menu and the crash sounds, with pictures), `node tools/cars.mjs <folder>` (every car from four sides).
 Fonts are SIL OFL 1.1, see `fonts/LICENSES.txt`.
 
 Scanned surfaces and props (asphalt, tiles, concrete, shutters, bark, AC units, bags, crates, boxes, planters, covered cars) come from [Poly Haven](https://polyhaven.com), CC0. The packed versions are in `assets/`; `tools/build_assets.mjs` made them from the original downloads.

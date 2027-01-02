@@ -15,9 +15,8 @@ export class Radio {
     this.drop(); this.back = undefined; this.i = (i + STATIONS.length) % STATIONS.length; if (!again) this.lost = false; const id = this.id, c = this.m.c; this.m.play(!id); if (!id || !c) { this.onchange(); return; }
     // an unreachable station stays selected and silent, and is tried again every now and then
     const n = this.n, fail = () => { if (n !== this.n) return; this.drop(); this.lost = true; this.to = setTimeout(() => this.tune(this.i, true), 15000); this.onchange(again ? '' : `${this.name} is not reachable right now. Trying again`); };
-    const a = this.a = new Audio(); a.crossOrigin = 'anonymous'; a.preload = 'none'; a.src = `${HOST}${id}.mp3`; this.src = c.createMediaElementSource(a); const g = this.g = c.createGain(); g.gain.value = 0; this.src.connect(g).connect(this.m.master);
+    const a = this.a = new Audio(); a.crossOrigin = 'anonymous'; a.preload = 'none'; a.src = `${HOST}${id}.mp3`; this.src = c.createMediaElementSource(a); const g = this.g = c.createGain(); g.gain.value = 0; this.src.connect(g).connect(this.m.mus);
     a.onplaying = () => { if (n !== this.n) return; clearTimeout(this.to); this.live = true; this.lost = false; g.gain.setTargetAtTime(1.15, c.currentTime, .5); this.onchange(); }; a.onerror = fail; a.onended = fail; a.onstalled = a.onwaiting = () => { if (n === this.n) { clearTimeout(this.to); this.to = setTimeout(fail, 15000); } }; this.to = setTimeout(fail, 12000); this.meta(); a.play().catch(fail); this.onchange(); }
-  next() { this.tune(this.i + 1); }
   // a live stream cannot be paused, so muting drops the connection and un-muting tunes in again
   sound(on) { if (on) { if (this.back !== undefined) this.tune(this.back); } else if (this.id) { this.back = this.i; this.drop(); } }
 }
