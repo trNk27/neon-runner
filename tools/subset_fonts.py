@@ -3,7 +3,7 @@ import re, pathlib
 from concurrent.futures import ProcessPoolExecutor
 from fontTools import subset
 R = pathlib.Path(__file__).resolve().parent.parent
-FS = R / "node_modules/@fontsource"
+FS = next(p / "node_modules/@fontsource" for p in (R, *R.parents) if (p / "node_modules/@fontsource").exists())
 SETS = {"dela": ("dela-gothic-one", "japanese"), "train": ("train-one", "japanese"), "dot": ("dotgothic16", "japanese"),
         "reggae": ("reggae-one", "japanese"), "boku": ("yuji-boku", "japanese"), "tsuki": ("tsukimi-rounded", "japanese"),
         "monoton": ("monoton", "latin"), "dafoe": ("mr-dafoe", "latin"), "zen": ("zen-dots", "latin")}

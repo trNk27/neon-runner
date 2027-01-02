@@ -63,7 +63,7 @@ const wsZ = y => lerp(-.80, .02, (y - .835) / .33), wsX = y => lerp(.70, .515, (
 
 export class Cockpit {
   constructor(car) {
-    this.car = car; const g = this.g = new THREE.Group(); car.body.add(g); const own = { ...uC, uMM: { value: car.body.matrixWorld }, uLoc: { value: new THREE.Matrix4() } }; const add = (geo, m, p = g) => { const o = new THREE.Mesh(geo, m); o.layers.set(1); o.frustumCulled = false; p.add(o); return o; };
+    this.seat = new THREE.Group(); const g = this.g = new THREE.Group(); this.seat.add(g); this.mount(car); const own = { ...uC, uMM: { value: this.seat.matrixWorld }, uLoc: { value: new THREE.Matrix4() } }; const add = (geo, m, p = g) => { const o = new THREE.Mesh(geo, m); o.layers.set(1); o.frustumCulled = false; p.add(o); return o; };
     const k = new Kit(), BL = 0x1b191d, DK = 0x0e0d10, GR = 0x2a282d, TAN = 0x3a1418;
     // dashboard: padded top, face, knee roll
     const bow = (x, z, y) => { const q = smooth(.232, .200, Math.abs(x - WX)); return [z + .05 * Math.pow(Math.abs(x) / .74, 2.4) * smooth(-.62, -.45, z) * (1 - q) - q * .16 * smooth(-.60, -.40, z), y - .012 * Math.pow(Math.abs(x) / .74, 2) - q * .05 * smooth(-.62, -.45, z) * smooth(.60, .74, y)]; };
@@ -103,11 +103,13 @@ export class Cockpit {
     { const gg = new THREE.BufferGeometry(), p = [], ix = []; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 16; i++) { const y = lerp(.835, 1.165, j / 10), x = lerp(-1, 1, i / 16) * wsX(y); p.push(x, y, wsZ(y) - .05 * (1 - (i / 8 - 1) ** 2)); if (i && j) { const a = j * 17 + i; ix.push(a - 18, a - 17, a, a - 18, a, a - 1); } } gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setIndex(ix); gg.computeVertexNormals(); const o = add(gg, glassMat(own)); o.renderOrder = 6000; }
     g.visible = false; this.rpm = 1; this.gear = 1; this.m4 = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.ws = 0;
   }
+  // move the cabin into another car; each has its own seat position
+  mount(car) { car.body.add(this.seat); this.seat.position.set(...car.S.seat); this.seat.updateMatrixWorld(true); }
   // true when a world position is inside the cabin
-  inside(p) { const q = this.v.copy(p).applyMatrix4(this.m4.copy(this.car.body.matrixWorld).invert()); return Math.abs(q.x) < .70 && q.y > .5 && q.y < 1.17 && q.z > -.62 && q.z < .88 && q.y < .87 + (q.z + .8) * .42; }
+  inside(p) { const q = this.v.copy(p).applyMatrix4(this.m4.copy(this.seat.matrixWorld).invert()); return Math.abs(q.x) < .70 && q.y > .5 && q.y < 1.17 && q.z > -.62 && q.z < .88 && q.y < .87 + (q.z + .8) * .42; }
   update(car, dt, fd) { const s = Math.abs(car.vf), g = Math.min(5, Math.floor(s / 10.5)); this.rpm = damp(this.rpm, clamp(1 + (s - g * 10.5) / 10.5 * 4.6 + g * .45, .9, 8.2), g !== this.gear ? 9 : 14, dt); this.gear = g; U.uDash.value.set(s * 3.6, this.rpm, 0, U.uHead.value ? 1 : .55); this.ws = damp(this.ws, -car.steer * lerp(1.7, .42, smooth(0, 34, s)), 10, dt); this.wheel.rotation.z = this.ws; for (let i = 0; i < 16; i++) { let v = 0; if (fd) { const a = Math.floor(1.6 ** (i * .52)) + i; v = Math.pow((fd[Math.min(110, a)] || 0) / 255, 1.5) * (1 + i * .035); } else v = .3 + .25 * Math.sin(i * 1.7) * Math.sin(i * .6 + 1); const b = this.bars.value; b[i] = Math.max(v, b[i] - dt * 1.6); } if (this.g.visible) this.draw(dt); }
   // called for every rendered sample, after the car's matrices are final
-  sync(cam) { const i = this.inside(cam.position); this.g.visible = i; U.uInside.value = i ? 1 : 0; if (i) { this.g.updateMatrixWorld(true); uC.uB.value.setFromMatrix4(this.car.body.matrixWorld); const w = this.wheel; this.wl.value.copy(this.m4.copy(this.car.body.matrixWorld).invert()).multiply(w.matrixWorld); } return i; }
+  sync(cam) { const i = this.inside(cam.position); this.g.visible = i; U.uInside.value = i ? 1 : 0; if (i) { this.g.updateMatrixWorld(true); uC.uB.value.setFromMatrix4(this.seat.matrixWorld); const w = this.wheel; this.wl.value.copy(this.m4.copy(this.seat.matrixWorld).invert()).multiply(w.matrixWorld); } return i; }
   say(t) { if (t !== this.text) { this.text = t; this.scroll = 0; this.dirty = true; } }
   draw(dt) { const t = this.text || 'NEON DRIVE  88.4 MHz', c = this.rc, g = c.getContext('2d'); g.font = '40px dot, zen, sans-serif'; const w = g.measureText(t).width; if (w > 490) this.scroll = (this.scroll + dt * 60) % (w + 90); else if (!this.dirty && dt) return; this.dirty = false; g.fillStyle = '#000'; g.fillRect(0, 0, 512, 80); g.fillStyle = '#fff'; g.textBaseline = 'middle'; const x = w > 490 ? 14 - this.scroll : 14; g.fillText(t, x, 42); if (w > 490) g.fillText(t, x + w + 90, 42); this.rt.needsUpdate = true; }
 }

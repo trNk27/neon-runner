@@ -1,0 +1,70 @@
+name: Android app
+
+# Builds the APK and publishes it as a release, which Obtainium picks up.
+on:
+  push:
+    branches: [ "main", "claude/project-thread-ghp675" ]
+    paths: [ "src/**", "assets/**", "fonts/**", "android/**", "build.mjs", "package*.json", "capacitor.config.json", ".github/workflows/android.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - run: npm run app
+
+      # Android installs an update over the old version only if both are signed with the same key.
+      # That key is the repository secret ANDROID_KEYSTORE (the keystore file in base64). Without it the build gets a one-off key.
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          f="$RUNNER_TEMP/neondrive.jks"
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$f"
+          else
+            echo "::warning::No ANDROID_KEYSTORE secret: one-off key, this build cannot update an installed one"
+            keytool -genkeypair -keystore "$f" -storetype PKCS12 -storepass neondrive -alias neondrive -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Neon Drive"
+          fi
+          echo "KEYSTORE_FILE=$f" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: android
+        run: sh ./gradlew assembleRelease --stacktrace
+
+      - name: Check the APK
+        id: apk
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          cp android/app/build/outputs/apk/release/app-release.apk NeonDrive.apk
+          "$tools/apksigner" verify --print-certs NeonDrive.apk
+          "$tools/aapt2" dump badging NeonDrive.apk | head -3
+          echo "version=$("$tools/aapt2" dump badging NeonDrive.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)" >> "$GITHUB_OUTPUT"
+
+      # Obtainium compares this tag with the installed version, so the two must match.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+        run: gh release create "v$VERSION" NeonDrive.apk --target "$GITHUB_SHA" --title "Neon Drive $VERSION" --notes "Android test build. Built from $GITHUB_REF_NAME."
